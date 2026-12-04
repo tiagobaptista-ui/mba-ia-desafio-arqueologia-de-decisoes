@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2019-04-02
 - **Decisores:** Rafael Lima (CTO)
-- **Relações:** nenhuma declarada aqui; a [ADR-003](ADR-003-um-schema-por-clinica.md) depends on esta
+- **Relações:** nenhuma
 
 ## Contexto e problema
 
@@ -43,3 +43,4 @@ PostgreSQL, configurado pelo Rafael no projeto inicial (`c5c258b`). Segue vigent
 - Commits: `c5c258b` (projeto inicial com `pgsql`), `c83bd4a` (Postgres 16 no compose).
 - Arquivos: `.env.example`, `config/database.php`, `docker-compose.yml`.
 - Rastros: `contexto/atas/2019-04-02-kickoff-tecnico.md` (seção 2, "Outros pontos de stack"), `docs/postmortems/2022-04-12-deploy-travado.md` (Contexto da infraestrutura).
+- ADR ligada: a [ADR-003](ADR-003-um-schema-por-clinica.md) depende desta.

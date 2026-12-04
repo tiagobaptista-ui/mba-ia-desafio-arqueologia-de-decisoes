@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2019-04-02
 - **Decisores:** Helena Duarte (CEO), Rafael Lima (CTO), Juliana Prado (desenvolvedora)
-- **Relações:** nenhuma declarada aqui; a [ADR-008](ADR-008-api-rest-versionada-na-url.md) relates to esta
+- **Relações:** nenhuma
 
 ## Contexto e problema
 
@@ -43,3 +43,4 @@ Opção 1: um monólito Laravel com as telas em Blade e sem front-end separado. 
 - Commits: `c5c258b` (projeto inicial em Laravel 5.8), `92b00f0` (remoção do front-end do skeleton).
 - Arquivos: `routes/web.php`, `resources/views/layouts/painel.blade.php`, `public/css/painel.css`, `composer.json`.
 - Rastros: `contexto/atas/2019-04-02-kickoff-tecnico.md` (seção 2), `docs/ARQUITETURA.md` (Visão geral).
+- ADR ligada: a [ADR-008](ADR-008-api-rest-versionada-na-url.md) declara relação com esta.

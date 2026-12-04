@@ -7,9 +7,9 @@
 
 ## Contexto e problema
 
-Em 2021-08-09, o Thiago subiu a segunda instância da aplicação atrás do balanceador da AWS. No dia seguinte, a Clínica Movimento relatou que "o anexo sumiu": o exame enviado pela recepção dava 404 ao abrir.
+Em 2021-08-10, o Thiago avisou que tinha subido "ontem no fim do dia" a segunda instância da aplicação atrás do balanceador. Na mesma manhã, a Clínica Movimento relatou que "o anexo sumiu": o exame enviado pela recepção dava 404 ao abrir.
 
-A causa: os anexos iam para `storage/app/anexos`, no disco local de cada servidor. O upload caía numa instância e o download na outra. A segunda instância foi retirada até a correção (Slack #arquitetura, 2021-08-10). Desde 2019, os anexos ficavam em disco local, com download passando pelo Laravel (`docs/ARQUITETURA.md`, seção Anexos; `33e9bfb`).
+A causa: os anexos iam para a pasta `anexos` dentro de `storage/app`, no disco local de cada servidor. O upload caía numa instância e o download na outra. A segunda instância foi retirada até a correção (Slack #arquitetura, 2021-08-10). Desde 2019, os anexos ficavam em disco local, com download passando pelo Laravel (`docs/ARQUITETURA.md`, seção Anexos; `33e9bfb`).
 
 ## Fatores de decisão
 

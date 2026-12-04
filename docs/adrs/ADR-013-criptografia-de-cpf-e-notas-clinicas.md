@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2022-05-04
 - **Decisores:** Rafael Lima, por recomendação de Paula Mendes (DPO, consultoria externa), com Helena Duarte em cópia
-- **Relações:** nenhuma declarada aqui; a [ADR-014](ADR-014-schema-unico-com-tenant-id.md) depends on esta
+- **Relações:** nenhuma
 
 ## Contexto e problema
 
@@ -59,3 +59,4 @@ A ata de 2022-05-20 registra os casts e o `cpf_hash` em produção desde 17/05.
 - Commits: `1be1d22`, `98ff77d`, `1896d92`, `0b019de`.
 - Arquivos: `app/Criptografia/HashCpf.php`, `app/Models/Paciente.php`, `app/Models/Agendamento.php`, `app/Console/Commands/CriptografarDadosPacientes.php`, `database/migrations/2022_05_12_110000_add_cpf_hash_to_pacientes_table.php`.
 - Rastros: `contexto/emails/2022-05-03-dpo-criptografia.md` (e-mail da DPO de 2022-05-03 e resposta do Rafael de 2022-05-04), `contexto/atas/2022-05-20-reuniao-tenancy.md` (Condição para a migração).
+- ADR ligada: a [ADR-014](ADR-014-schema-unico-com-tenant-id.md) depende desta.

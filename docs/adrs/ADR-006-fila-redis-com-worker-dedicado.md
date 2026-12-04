@@ -35,7 +35,7 @@ Opção 4, fechada pelo Rafael em 2020-02-12 (Slack #arquitetura):
 
 Implementação:
 
-- `e4cf1d5` (2020-02-12): Redis e worker no `docker-compose.yml`, e um `horalis-worker.conf` do supervisor para a VPS.
+- `e4cf1d5` (2020-02-12): Redis e worker no `docker-compose.yml`, e o `scripts/supervisor/horalis-worker.conf` do supervisor para a VPS.
 - `2fb26b9` (2020-02-13): o job e `QUEUE_CONNECTION=redis`.
 - `d79772d` (2020-02-17, 16:10): `lembretes:enfileirar` com `withoutOverlapping`.
 - `6252025`: tabela de failed jobs.
@@ -55,7 +55,7 @@ O Marcos anunciou "fila no ar" em 2020-02-17, às 09:40 (Slack #arquitetura).
 
 - **Dois componentes novos para operar:** o Redis e o worker. O postmortem registra que não há procedimento para pausar o worker durante deploys com migration.
 - **Os timeouts do job e do worker precisam andar juntos.**
-  - Em 2024-03-11, com o Twilio instável, o job tinha timeout de 120 s e 5 tentativas, e o worker tinha o timeout default de 60 s.
+  - Na mensagem de 2024-03-12, o Thiago relatou que "ontem à tarde" o Twilio ficou instável. O job tinha timeout de 120 s e 5 tentativas, e o worker tinha o timeout default de 60 s.
   - O worker matava o job antes, o job voltava para a fila e às vezes o SMS já tinha saído.
   - O ajuste em `83763e2` deixou o job com `$timeout = 30`, `$tries = 3` e backoff de 30/120/300 s, e o worker com `--tries=3 --timeout=60`.
   - Fonte: Slack #arquitetura, 2024-03-12.
@@ -63,7 +63,7 @@ O Marcos anunciou "fila no ar" em 2020-02-17, às 09:40 (Slack #arquitetura).
 ## Divergências entre fontes
 
 - **A ordem dos fatos não fecha.** O Slack dá a fila no ar às 09:40 e o `enfileirar` rodando em 3 segundos às 11:20 de 2020-02-17. Mas o commit que cria o `lembretes:enfileirar` (`d79772d`) é das 16:10 do mesmo dia, e a trava `Cache::add` (`8142e75`) só entrou em 2020-02-27, nove dias depois do "nenhuma reclamação de duplicado". Esta ADR adota o git para o que entrou no código e quando, e o Slack para o que o time relatou. As fontes não dizem se o que rodava de manhã era código ainda não commitado.
-- **Onde o worker rodava na produção.** O `e4cf1d5` configura o worker sob supervisor direto na VPS, e o Slack fala em "container `worker`". A divergência está registrada na [ADR-004](ADR-004-hospedagem-em-vps-unica.md), que não adota nenhuma das duas versões.
+- **Onde o worker rodava na produção.** O `e4cf1d5` configura o worker sob supervisor direto na VPS, e o Slack fala em "container `worker`". A divergência está registrada na [ADR-004](ADR-004-hospedagem-em-vps-unica.md), que adota o commit para o que estava configurado e deixa como Needs Input o que rodava em produção.
 
 ## Needs Input
 

@@ -44,7 +44,7 @@ Implementação:
 ### Negativas
 
 - **Custo por mensagem** ("uns centavos", Slack #arquitetura, 2020-03-11). Em 2023, o Rafael registrou que o SMS "é caro por mensagem e paciente lê muito menos que whatsapp" (`contexto/slack/geral.md`, 2023-09-12).
-- **Dependência de um provedor externo.** Em 2024-03-11, com o Twilio estourando timeout, ficaram jobs presos e lembretes repetidos (Slack #arquitetura, 2024-03-12).
+- **Dependência de um provedor externo.** Na mensagem de 2024-03-12, o Thiago relatou que "ontem à tarde" o Twilio ficou "estourando timeout direto", com job de lembrete preso e alguns repetidos (Slack #arquitetura).
 
 ## Emenda
 

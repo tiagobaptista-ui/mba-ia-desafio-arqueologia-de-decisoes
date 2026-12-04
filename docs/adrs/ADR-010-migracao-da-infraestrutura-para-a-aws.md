@@ -7,7 +7,7 @@
 
 ## Contexto e problema
 
-Até 2021, a produção rodava numa VPS única ([ADR-004](ADR-004-hospedagem-em-vps-unica.md)). A migração aparece nas fontes só depois de concluída. Em 2021-06-07, o Rafael registrou no Slack: "a migração da VPS pra AWS terminou na sexta. RDS, ElastiCache, aplicação e worker rodando lá. a VPS desliga dia 30". No mesmo dia, ele apresentou o Thiago Fonseca, contratado para cuidar de infra (`contexto/slack/arquitetura.md`).
+Até 2021, a produção rodava numa VPS única ([ADR-004](ADR-004-hospedagem-em-vps-unica.md)). A migração aparece nas fontes só depois de concluída. Em 2021-06-07, o Rafael registrou no Slack: "a migração da VPS pra AWS terminou na sexta. RDS, ElastiCache, aplicação e worker rodando lá. a VPS desliga dia 30". No mesmo dia, ele apresentou o Thiago Fonseca, que "começou hoje e vai cuidar de infra" (`contexto/slack/arquitetura.md`).
 
 ## Fatores de decisão
 
@@ -24,7 +24,7 @@ Infraestrutura na AWS com Postgres gerenciado (RDS), Redis gerenciado (ElastiCac
 
 - `69b2887` (2021-05-11): configuração para rodar atrás do load balancer (`app/Http/Middleware/TrustProxies.php`).
 - `cad4e26` (2021-06-08): remoção do script de deploy, do crontab e do supervisor da VPS.
-- `d93c79b` (2021-06-15): scheduler em contêiner próprio, no lugar do crontab.
+- `d93c79b` (2021-06-15): serviço `scheduler` (`schedule:work`) no `docker-compose.yml` de desenvolvimento, uma semana depois de o crontab da VPS sair. As fontes não dizem como o scheduler passou a rodar em produção.
 
 Em 2022, o postmortem descreve a infraestrutura como RDS com uma instância, duas instâncias da aplicação atrás de um balanceador, um contêiner de worker, ElastiCache para fila e sessões, e deploy por pipeline (`docs/postmortems/2022-04-12-deploy-travado.md`).
 
@@ -33,7 +33,7 @@ Em 2022, o postmortem descreve a infraestrutura como RDS com uma instância, dua
 ### Positivas
 
 - O banco gerenciado tem criptografia de disco ativa (e-mail da DPO, `contexto/emails/2022-05-03-dpo-criptografia.md`).
-- A aplicação pôde rodar com mais de uma instância atrás do balanceador. A segunda instância subiu em 2021-08-09 (Slack #arquitetura, 2021-08-10).
+- A aplicação pôde rodar com mais de uma instância atrás do balanceador. Na mensagem de 2021-08-10, o Thiago avisou que tinha subido "ontem no fim do dia" a segunda instância (Slack #arquitetura).
 
 ### Negativas
 
@@ -46,6 +46,7 @@ Em 2022, o postmortem descreve a infraestrutura como RDS com uma instância, dua
 - Por que migrar da VPS e por que para a AWS? Que problema da VPS motivou a mudança?
 - Quando a decisão foi tomada? O primeiro rastro é o commit de load balancer de 2021-05-11, e o registro no Slack só aparece depois da migração concluída.
 - Quais alternativas foram avaliadas? O SQS foi reconsiderado na chegada à AWS?
+- Como o scheduler roda em produção desde a saída da VPS? O `d93c79b` só mexe no compose de desenvolvimento.
 
 ## Evidências
 

@@ -39,7 +39,7 @@ Esta ADR usa 2019-06-03 como data da decisão, porque é o dia em que a abordage
 
 ### Negativas
 
-- **O tempo do comando crescia com o número de clínicas e com a lentidão do SMTP.** Em 2020-02-10, uma execução levou 14 minutos. Como o cron chama a cada 10 minutos, a execução seguinte começava antes da anterior acabar, e as duas pegavam os mesmos agendamentos: pacientes receberam o lembrete duas ou três vezes (Slack #arquitetura, 2020-02-11).
+- **O tempo do comando crescia com o número de clínicas e com a lentidão do SMTP.** Na mensagem de 2020-02-11, o Marcos relatou que o comando "ontem às 18h levou 14 min pra rodar". Como o cron chama a cada 10 minutos, a execução seguinte começava antes da anterior acabar, e as duas pegavam os mesmos agendamentos: pacientes receberam o lembrete duas ou três vezes (Slack #arquitetura, 2020-02-11).
 - **Uma conexão SMTP por e-mail**, num servidor de envio que ficava lento à tarde (mesma conversa).
 
 ## Substituição

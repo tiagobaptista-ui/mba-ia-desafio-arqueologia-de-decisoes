@@ -41,13 +41,13 @@ Onde o worker da fila rodava na VPS:
 - O commit `e4cf1d5` (2020-02-12) cria o arquivo `scripts/supervisor/horalis-worker.conf`, comentado como "worker da fila de lembretes na VPS (/etc/supervisor/conf.d/horalis-worker.conf)". Ele roda `php /var/www/horalis/artisan queue:work` direto no servidor, como o usuário `deploy`. O mesmo commit adiciona o serviço `worker` ao `docker-compose.yml`, que é o ambiente de desenvolvimento.
 - No Slack #arquitetura, o Marcos sugeriu "roda o worker num container separado" (2020-02-12) e depois anunciou "worker rodando no container `worker`, com supervisor reiniciando se cair" (2020-02-17).
 
-Esta ADR registra as duas versões e não adota nenhuma. O código mostra o supervisor configurado no servidor, e o Slack fala em contêiner. As fontes não permitem dizer qual das duas formas estava em produção.
+Fonte adotada: o commit, para o que estava configurado para a VPS, porque é o arquivo versionado e traz o caminho de instalação no servidor. O Slack fica registrado como o relato do time. As fontes não permitem dizer qual das duas formas rodava de fato em produção, e isso fica como Needs Input.
 
 ## Needs Input
 
 - Por que uma VPS, e não outra forma de hospedagem?
 - Havia alternativa avaliada? Qual era o custo previsto?
-- Na produção da VPS, o worker rodava sob supervisor direto no servidor (como no `horalis-worker.conf`) ou num contêiner (como diz o Slack)?
+- Na produção da VPS, o worker rodava sob supervisor direto no servidor (como no `scripts/supervisor/horalis-worker.conf`) ou num contêiner (como diz o Slack)?
 
 ## Substituição
 

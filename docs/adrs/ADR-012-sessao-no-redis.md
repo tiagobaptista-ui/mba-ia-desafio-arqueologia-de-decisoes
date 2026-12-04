@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Data:** 2021-08-10
-- **Decisores:** Rafael Lima, Thiago Fonseca
+- **Decisores:** Rafael Lima (implementação de Thiago Fonseca, `4e96d46`)
 - **Relações:**
   - depends on [ADR-006](ADR-006-fila-redis-com-worker-dedicado.md)
   - relates to [ADR-011](ADR-011-anexos-no-s3-com-url-pre-assinada.md)
