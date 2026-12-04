@@ -9,7 +9,7 @@ Este fork reúne as decisões arquiteturais da Horalis de 2019 a 2025 e o retrat
 | 1 | Índice das decisões | [docs/adrs/README.md](docs/adrs/README.md) | Linha do tempo, grafo de relações (Mermaid), pontos de atenção e os 11 candidatos descartados pela regra dos 3 Es |
 | 2 | As 16 ADRs | [docs/adrs/](docs/adrs/) | Uma decisão por arquivo, em MADR, com status, data, relações, `Needs Input` e evidências (commits, arquivos e rastros) |
 | 3 | HLD do estado atual | [docs/HLD.md](docs/HLD.md) | O sistema no HEAD, nas dez seções do curso, com links para as ADRs vigentes e 12 riscos |
-| 4 | Diagramas C4 | [docs/c4/](docs/c4/) | `horalis-c1.puml` (contexto), `horalis-c2.puml` (containers) e `horalis-c3.puml` (componentes da aplicação) |
+| 4 | Diagramas C4 | [docs/c4/](docs/c4/) | `docs/c4/horalis-c1.puml` (contexto), `docs/c4/horalis-c2.puml` (containers) e `docs/c4/horalis-c3.puml` (componentes da aplicação) |
 
 Sugestão de leitura: comece pelo índice para ter a história, abra as ADRs que interessam e termine no HLD e no C4 para ver o resultado de hoje. Se você é um agente de IA chegando agora, **não use o `docs/ARQUITETURA.md` como retrato atual**: ele é de 2019.
 
@@ -20,14 +20,14 @@ Sugestão de leitura: comece pelo índice para ter a história, abra as ADRs que
 | **Claude Code** (app desktop, modelo Claude Opus) | Ferramenta principal. Leu o código, o `git log` e os rastros pelo terminal, redigiu as ADRs, o índice, o HLD, o C4 e este README, e rodou as verificações. |
 | **Skill `tlc-spec-driven`** (no Claude Code) | Organizou o trabalho em Specify, Design, Tasks e Execute. Os requisitos viraram IDs rastreáveis, um para cada critério de aceite, e o mapa de decisões foi aprovado antes de qualquer ADR ser escrita. Os artefatos de planejamento ficaram locais, fora do git. |
 | **Subagente revisor** (Claude Code, contexto limpo) | Leu as ADRs sem o raciocínio que as produziu e conferiu cada afirmação contra as fontes, procurando invenção, citação errada e porquê sem fonte. |
-| **Script de verificação** (Python, escrito pela IA e revisado) | Confere os critérios objetivos do avaliador: nome, numeração, ordem de data, status, seções, existência de todo hash (`git cat-file -e`) e caminho (`git log main -- <caminho>`) citado, pares de substituição e emenda, coerência entre o Mermaid e os metadados, e o diff de restrições. |
+| **Script de verificação** (Python, escrito pela IA e revisado) | Confere os critérios objetivos do avaliador: nome, numeração, ordem de data, status, seções, existência de todo hash citado (`git cat-file -e`) e dos caminhos do repositório citados com prefixo de pasta conhecido (`git log main -- <caminho>`), pares de substituição e emenda, coerência entre o Mermaid e os metadados, e o diff de restrições. |
 | **PlantUML 1.2026.10** (jar oficial, JDK 21) | Compilou os três níveis com o mesmo `-checkonly` do avaliador. |
 
 Os plugins de ADR e C4 do professor não foram usados. Eles traduziriam o status e o `Needs Input`, usariam outro formato de data e não citariam commits, e o gerador de C4 parte de um FDD que este repositório não tem. Preferi escrever direto no formato pedido, com a IA presa às fontes.
 
 ## Como o trabalho foi organizado
 
-1. **Contexto do repositório.** Um `/init` gerou um `CLAUDE.md` local, fora do git porque o desafio proíbe mudanças fora das quatro pastas, para que cada nova sessão soubesse as restrições e que o `ARQUITETURA.md` está desatualizado.
+1. **Contexto do repositório.** Um `/init` gerou um `CLAUDE.md` local, fora do git porque o desafio proíbe mudanças fora das quatro pastas, para que cada nova sessão soubesse as restrições e que o `docs/ARQUITETURA.md` está desatualizado.
 2. **Rastros primeiro, inteiros.** Na ordem: `contexto/LEIA-ME.md`, as duas atas, o e-mail da DPO, o Slack #arquitetura, o #geral e o postmortem. Os rastros têm o porquê, e o código não tem. Nenhum rastro foi resumido por subagente, para não perder detalhe.
 3. **Histórico completo do git.** `git log --reverse` com autor e corpo, depois `git show --stat` nos commits candidatos e `git show <hash>:<arquivo>` para ler o que já foi removido: o `DefinirSchemaTenant`, o `scripts/deploy.sh`, o primeiro `EnviarLembretes`, o MinIO do compose de 2021. Os corpos dos commits estão vazios, exceto nos reverts, então todo porquê teve de vir dos rastros.
 4. **Spec.** Cada critério de aceite virou um requisito com ID (ADR-01..09, IDX-01..03, HLD-01..03, C4-01..03, RDM-01..05, RST-01..02).
@@ -38,7 +38,7 @@ Os plugins de ADR e C4 do professor não foram usados. Eles traduziriam o status
    - não usar os plugins.
 6. **Design: o mapa de decisões.** Uma tabela com as 16 ADRs, a data e a janela de cada uma, as relações, a evidência principal, onde há `Needs Input` e onde há divergência, e a lista de descartados. As ADRs só foram escritas depois desse mapa.
 7. **Execução.** As ADRs foram escritas em ordem cronológica, com o script rodando depois de cada lote. Depois vieram o índice, o HLD (com a leitura dos controllers, migrations, configs e nginx do HEAD), o C4 (compilado assim que o primeiro nível ficou pronto) e por fim este README.
-8. **Revisão independente.** Um subagente sem o contexto da redação conferiu cada ADR contra as fontes e devolveu 28 achados. Conferi cada um no git e nos rastros antes de aplicar, e só então vieram os commits.
+8. **Revisão independente.** Um subagente sem o contexto da redação conferiu cada ADR contra as fontes e devolveu 28 achados. Conferi cada um no git e nos rastros antes de aplicar, e só então vieram os commits. Uma segunda revisão, depois do push, achou mais 14 pontos, corrigidos em commits por cima.
 
 ## Prompts que escrevi ou adaptei
 
@@ -111,6 +111,16 @@ Estes passaram pela minha leitura e pelo script, porque o script confere se hash
 9. **Consequência positiva que era negativa (ADR-008).** A IA escreveu que a API "reaproveita os models, a tenancy e as regras do monólito", citando o `8cd4f7d` como exemplo. Esse commit é de 2025, e o diff dele remove o cálculo de horários que o controller da API mantinha por conta própria e que recebeu três correções próprias desde 2022 (`a00525b`, `0ff7246`, `70931e1`). Na mesma ADR, "a v1 evoluiu sem quebrar contrato" ignorava que o `1cd87ff` trocou `->get()` por `->paginate(20)`. **Correção:** as duas viraram consequências negativas, com a fonte literal da Beatriz ("não precisou de v2") no lugar da paráfrase.
 
 O revisor também apontou divergências entre o git e o Slack que eu não tinha registrado: o worker em supervisor no servidor (git) contra o "container `worker`" (Slack), a fila anunciada às 09:40 com o commit às 16:10, e o piloto de WhatsApp de julho sem nenhum código de WhatsApp antes de setembro. Elas entraram nas ADRs 004, 005, 006 e 016 como divergências, com `Needs Input`.
+
+### Pegos na segunda revisão
+
+Depois do push, uma nova revisão de toda a entrega contra o código e os rastros encontrou 14 pontos. Os mais instrutivos:
+
+10. **O mesmo erro corrigido num lugar e esquecido em outros (ADRs 005, 006, 007, 010 e 011).** O erro 5 tinha corrigido uma data deduzida na ADR-003. Ficaram outras cinco calculadas a partir de "ontem" numa mensagem: 2020-02-10, 2024-03-11 (duas vezes) e 2021-08-09 (duas vezes). **Correção:** as ADRs citam a data da mensagem e o "ontem" entre aspas.
+11. **Compose de desenvolvimento lido como produção (ADR-010 e índice).** A IA escreveu que o `d93c79b` pôs o scheduler "em contêiner próprio, no lugar do crontab". O commit só acrescenta um serviço ao `docker-compose.yml` de desenvolvimento, e nenhuma fonte diz como o scheduler roda em produção, como o próprio HLD já admitia. **Correção:** a ADR descreve o commit como ele é e marca a produção como `Needs Input`.
+12. **Verificação que parecia completa e não era.** O script dava "OK" para todos os caminhos, mas só testava os que começam com uma pasta conhecida. Passaram o arquivo do supervisor citado sem o diretório `scripts/supervisor/`, a pasta de anexos de runtime dentro de `storage/app` (nunca versionada) e nomes de arquivo sem `docs/`. **Correção:** caminhos completos, e este README diz o que o script cobre de fato.
+
+Os demais pontos eram de coerência: relações inversas escritas nos metadados de três ADRs, o índice dizendo "exigida pela DPO" quando as ADRs falam em recomendação, o resumo de 2024–2025 sem as funcionalidades do período e detalhes do HLD que não batiam com o compose e as rotas.
 
 Um último cuidado, que é armadilha das fontes e não erro da IA: o Slack de 2021 diz "minio no compose de dev", e o `72295a3` confirma. Mas o HEAD usa `adobe/s3mock` desde `23ac85a` (2025). O HLD e o C2 seguem o código, e a [ADR-011](docs/adrs/ADR-011-anexos-no-s3-com-url-pre-assinada.md) registra a diferença.
 
