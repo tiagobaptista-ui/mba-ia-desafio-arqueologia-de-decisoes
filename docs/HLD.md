@@ -31,7 +31,7 @@ App do paciente  ──HTTPS/JSON /api/v1──┘                │      │
                                                          │      ├──> Redis (sessão, cache, fila "notificacoes")
                                                          │      └──> S3 (anexos; download por URL pré-assinada)
 scheduler (schedule:work) ── lembretes:enfileirar ──> Redis (fila) ──> worker (queue:work) ──> WhatsApp Cloud API / Twilio SMS
-app, worker ──> Sentry (exceções)
+app, worker, scheduler ──> Sentry (exceções)
 ```
 
 ### Implantação
@@ -45,7 +45,7 @@ app, worker ──> Sentry (exceções)
   - `redis` (`redis:7.2.16-alpine`).
   - `s3` (`adobe/s3mock:4.7.0`, bucket `horalis-anexos`).
 
-  O código entra na imagem no build, e só o `.env` é montado. `worker` e `scheduler` usam a mesma imagem do `app`.
+  Nos contêineres PHP (`app`, `worker` e `scheduler`, que usam a mesma imagem), o código entra na imagem no build e só o `.env` é montado. O `nginx` monta `public/` e `docker/nginx/default.conf` do host.
 - **Produção:** não há infraestrutura como código no repositório. Pelos rastros mais recentes que a descrevem:
   - AWS ([ADR-010](adrs/ADR-010-migracao-da-infraestrutura-para-a-aws.md));
   - PostgreSQL gerenciado (RDS) com uma instância, segundo o postmortem de 2022. A mensagem de 2024-02-07 agenda uma atualização do RDS;
@@ -154,7 +154,7 @@ Regras de dados importantes:
 
 ### API REST `/api/v1`
 
-JSON, autenticada com token Sanctum Bearer e limitada a 60 req/min ([ADR-008](adrs/ADR-008-api-rest-versionada-na-url.md)).
+JSON, limitada a 60 req/min. Exceto o login, toda rota exige token Sanctum Bearer e passa pelo middleware `tenant` ([ADR-008](adrs/ADR-008-api-rest-versionada-na-url.md)).
 
 | Método e rota | Uso |
 |---------------|-----|
@@ -172,7 +172,7 @@ Sessão e CSRF:
 - `/agenda`;
 - `/agendamentos/novo`, `POST /agendamentos` e `PATCH /agendamentos/{id}/status`;
 - `POST /agendamentos/{id}/anexos` e `GET /anexos/{id}`;
-- `/pacientes`, `/pacientes/busca` (por CPF) e `/pacientes/{id}`;
+- `GET /pacientes`, `POST /pacientes` (cadastro), `/pacientes/busca` (por CPF) e `/pacientes/{id}`;
 - `/profissionais`;
 - `/lista-espera`.
 
