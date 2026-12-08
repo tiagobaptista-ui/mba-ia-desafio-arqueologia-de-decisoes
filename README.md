@@ -6,8 +6,8 @@ Este fork reúne as decisões arquiteturais da Horalis de 2019 a 2025 e o retrat
 
 | Ordem | O quê | Onde | Para quê |
 |-------|-------|------|----------|
-| 1 | Índice das decisões | [docs/adrs/README.md](docs/adrs/README.md) | Linha do tempo, grafo de relações (Mermaid), pontos de atenção e os 11 candidatos descartados pela regra dos 3 Es |
-| 2 | As 16 ADRs | [docs/adrs/](docs/adrs/) | Uma decisão por arquivo, em MADR, com status, data, relações, `Needs Input` e evidências (commits, arquivos e rastros) |
+| 1 | Índice das decisões | [docs/adrs/README.md](docs/adrs/README.md) | Linha do tempo, grafo de relações (Mermaid), pontos de atenção e os 12 candidatos descartados pela regra dos 3 Es |
+| 2 | As 15 ADRs | [docs/adrs/](docs/adrs/) | Uma decisão por arquivo, em MADR, com status, data, relações, `Needs Input` e evidências (commits, arquivos e rastros) |
 | 3 | HLD do estado atual | [docs/HLD.md](docs/HLD.md) | O sistema no HEAD, nas dez seções do curso, com links para as ADRs vigentes e 12 riscos |
 | 4 | Diagramas C4 | [docs/c4/](docs/c4/) | `docs/c4/horalis-c1.puml` (contexto), `docs/c4/horalis-c2.puml` (containers) e `docs/c4/horalis-c3.puml` (componentes da aplicação) |
 
@@ -32,13 +32,13 @@ Os plugins de ADR e C4 do professor não foram usados. Eles traduziriam o status
 3. **Histórico completo do git.** `git log --reverse` com autor e corpo, depois `git show --stat` nos commits candidatos e `git show <hash>:<arquivo>` para ler o que já foi removido: o `DefinirSchemaTenant`, o `scripts/deploy.sh`, o primeiro `EnviarLembretes`, o MinIO do compose de 2021. Os corpos dos commits estão vazios, exceto nos reverts, então todo porquê teve de vir dos rastros.
 4. **Spec.** Cada critério de aceite virou um requisito com ID (ADR-01..09, IDX-01..03, HLD-01..03, C4-01..03, RDM-01..05, RST-01..02).
 5. **Decisões que eram minhas.** Antes de escrever, a IA levantou as áreas cinzentas e eu decidi:
-   - o PoC do Meilisearch vira ADR `Rejected`, e não descartado;
+   - o PoC do Meilisearch vira ADR `Rejected`, e não descartado (escolha errada, desfeita depois da avaliação: veja o erro 13);
    - commits atômicos na `main`, com push;
    - baixar o PlantUML oficial;
    - não usar os plugins.
-6. **Design: o mapa de decisões.** Uma tabela com as 16 ADRs, a data e a janela de cada uma, as relações, a evidência principal, onde há `Needs Input` e onde há divergência, e a lista de descartados. As ADRs só foram escritas depois desse mapa.
+6. **Design: o mapa de decisões.** Uma tabela com as ADRs planejadas (16 na primeira versão), a data e a janela de cada uma, as relações, a evidência principal, onde há `Needs Input` e onde há divergência, e a lista de descartados. As ADRs só foram escritas depois desse mapa.
 7. **Execução.** As ADRs foram escritas em ordem cronológica, com o script rodando depois de cada lote. Depois vieram o índice, o HLD (com a leitura dos controllers, migrations, configs e nginx do HEAD), o C4 (compilado assim que o primeiro nível ficou pronto) e por fim este README.
-8. **Revisão independente.** Um subagente sem o contexto da redação conferiu cada ADR contra as fontes e devolveu 28 achados. Conferi cada um no git e nos rastros antes de aplicar, e só então vieram os commits. Uma segunda revisão, depois do push, achou mais 14 pontos, corrigidos em commits por cima.
+8. **Revisão independente.** Um subagente sem o contexto da redação conferiu cada ADR contra as fontes e devolveu 28 achados. Conferi cada um no git e nos rastros antes de aplicar, e só então vieram os commits. Uma segunda revisão, depois do push, achou mais 14 pontos, corrigidos em commits por cima. Por fim, a correção do avaliador tirou a POC do Meilisearch das ADRs.
 
 ## Prompts que escrevi ou adaptei
 
@@ -62,7 +62,8 @@ candidatos descartados do índice?
   alternativas tirados do #geral. Risco: o avaliador tratar um PoC como algo que
   não pede ADR.
 - Lista de descartados: experimento temporário. Risco: perder cobertura.
-→ Escolhi: ADR Rejected.
+→ Escolhi: ADR Rejected, que era a opção recomendada pela IA.
+  O risco escrito na própria pergunta se confirmou na avaliação (erro 13).
 ```
 
 O prompt do revisor independente foi escrito para que ele **não** recebesse minhas conclusões, só as fontes e a regra:
@@ -106,11 +107,11 @@ A IA escreve rápido e soa convincente. Cada erro abaixo foi pego confrontando o
 Estes passaram pela minha leitura e pelo script, porque o script confere se hash e caminho existem, não se o commit diz o que o texto afirma. Foi o subagente revisor, lendo os diffs, que os encontrou. Conferi cada um com `git show` antes de corrigir.
 
 6. **Afirmação genérica desmentida pelo código (ADR-014 e HLD).** O texto dizia que "comandos e jobs, que rodam sem contexto, filtram `tenant_id` explicitamente". O `EnviarLembreteAgendamento` recarrega o agendamento com `find($this->agendamentoId)`, sem filtro, e o `CriptografarDadosPacientes` percorre todas as clínicas. A IA generalizou a partir de um único arquivo, o `EnfileirarLembretes`. **Correção:** a ADR e o HLD listam quem filtra e quem não filtra, e o risco 1 do HLD cita o job.
-7. **Commit certo para o fato errado (ADR-016, índice e HLD).** A remoção do canal de e-mail foi atribuída ao `5b4aca3` (2023-12-05), cuja mensagem é "remove canal de e-mail dos lembretes". O diff mostra que esse commit só apaga a classe. Quem tirou o e-mail da escolha de canais foi o `16d93d2`, três meses antes: a `FabricaDeCanais` só reconhece `whatsapp` e `sms`. **Correção:** as três peças citam o `16d93d2` e tratam o `5b4aca3` como limpeza.
+7. **Commit certo para o fato errado (ADR-015, índice e HLD).** A remoção do canal de e-mail foi atribuída ao `5b4aca3` (2023-12-05), cuja mensagem é "remove canal de e-mail dos lembretes". O diff mostra que esse commit só apaga a classe. Quem tirou o e-mail da escolha de canais foi o `16d93d2`, três meses antes: a `FabricaDeCanais` só reconhece `whatsapp` e `sms`. **Correção:** as três peças citam o `16d93d2` e tratam o `5b4aca3` como limpeza.
 8. **Descrição de commit sem ler o diff (ADR-008).** A ADR dizia que o `4381c6b` criou o `routes/api.php`. O arquivo vem do skeleton (`c5c258b`), e o `4381c6b` só trocou `auth:api` por `auth:sanctum` numa rota. O grupo `/api/v1` nasceu no `e75f608`. **Correção:** a lista de implementação foi refeita a partir dos diffs.
 9. **Consequência positiva que era negativa (ADR-008).** A IA escreveu que a API "reaproveita os models, a tenancy e as regras do monólito", citando o `8cd4f7d` como exemplo. Esse commit é de 2025, e o diff dele remove o cálculo de horários que o controller da API mantinha por conta própria e que recebeu três correções próprias desde 2022 (`a00525b`, `0ff7246`, `70931e1`). Na mesma ADR, "a v1 evoluiu sem quebrar contrato" ignorava que o `1cd87ff` trocou `->get()` por `->paginate(20)`. **Correção:** as duas viraram consequências negativas, com a fonte literal da Beatriz ("não precisou de v2") no lugar da paráfrase.
 
-O revisor também apontou divergências entre o git e o Slack que eu não tinha registrado: o worker em supervisor no servidor (git) contra o "container `worker`" (Slack), a fila anunciada às 09:40 com o commit às 16:10, e o piloto de WhatsApp de julho sem nenhum código de WhatsApp antes de setembro. Elas entraram nas ADRs 004, 005, 006 e 016 como divergências, com `Needs Input`.
+O revisor também apontou divergências entre o git e o Slack que eu não tinha registrado: o worker em supervisor no servidor (git) contra o "container `worker`" (Slack), a fila anunciada às 09:40 com o commit às 16:10, e o piloto de WhatsApp de julho sem nenhum código de WhatsApp antes de setembro. Elas entraram nas ADRs 004, 005, 006 e 015 como divergências, com `Needs Input`.
 
 ### Pegos na segunda revisão
 
@@ -123,6 +124,10 @@ Depois do push, uma nova revisão de toda a entrega contra o código e os rastro
 Os demais pontos eram de coerência: relações inversas escritas nos metadados de três ADRs, o índice dizendo "exigida pela DPO" quando as ADRs falam em recomendação, o resumo de 2024–2025 sem as funcionalidades do período e detalhes do HLD que não batiam com o compose e as rotas.
 
 Um último cuidado, que é armadilha das fontes e não erro da IA: o Slack de 2021 diz "minio no compose de dev", e o `72295a3` confirma. Mas o HEAD usa `adobe/s3mock` desde `23ac85a` (2025). O HLD e o C2 seguem o código, e a [ADR-011](docs/adrs/ADR-011-anexos-no-s3-com-url-pre-assinada.md) registra a diferença.
+
+### Apontado pelo avaliador
+
+13. **Experimento registrado como decisão (a antiga ADR-015).** A POC de busca com Laravel Scout e Meilisearch tinha virado uma ADR `Rejected`. A IA recomendou essa saída e eu aceitei, mesmo com o risco já escrito na pergunta. O teste foi aprovado como teste ("duas semanas e a gente decide"), ficou três semanas na `main`, foi revertido em `a9de541`, `307e564` e `c99efbb` e não chegou ao HEAD. É uma experiência, não uma decisão arquitetural: falha no E de estável, e nada dele ficou no sistema. O status `Rejected` não resolve isso, porque o que se rejeitou foi o resultado de um teste, e não uma decisão sobre o sistema. **Correção:** a ADR saiu, e a do WhatsApp passou de 016 para 015 (as referências deste README já usam o número novo). O caso entrou na lista de descartados do [índice](docs/adrs/README.md), com a justificativa pelos 3 Es, e o HLD aponta para essa lista.
 
 ## Como conferir
 
