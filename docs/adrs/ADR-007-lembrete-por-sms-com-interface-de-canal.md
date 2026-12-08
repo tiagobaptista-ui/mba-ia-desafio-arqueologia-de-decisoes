@@ -5,7 +5,7 @@
 - **Decisores:** Rafael Lima, Helena Duarte, Juliana Prado, Marcos Teixeira
 - **Relações:**
   - depends on [ADR-006](ADR-006-fila-redis-com-worker-dedicado.md)
-  - amended by [ADR-016](ADR-016-whatsapp-como-canal-principal-de-lembrete.md)
+  - amended by [ADR-015](ADR-015-whatsapp-como-canal-principal-de-lembrete.md)
 
 ## Contexto e problema
 
@@ -48,7 +48,7 @@ Implementação:
 
 ## Emenda
 
-Emendada pela [ADR-016](ADR-016-whatsapp-como-canal-principal-de-lembrete.md). Desde 2023-09-12, o WhatsApp é o canal principal e o SMS virou fallback. A interface `CanalLembrete` e o `SmsTwilio` continuam no HEAD.
+Emendada pela [ADR-015](ADR-015-whatsapp-como-canal-principal-de-lembrete.md). Desde 2023-09-12, o WhatsApp é o canal principal e o SMS virou fallback. A interface `CanalLembrete` e o `SmsTwilio` continuam no HEAD.
 
 ## Evidências
 

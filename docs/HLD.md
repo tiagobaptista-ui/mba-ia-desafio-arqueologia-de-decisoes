@@ -82,7 +82,7 @@ app, worker, scheduler ──> Sentry (exceções)
 | Controllers da API v1 | `app/Http/Controllers/Api/V1/` | Token, horários livres, agendamentos (listar, marcar ou reagendar, cancelar) ([ADR-008](adrs/ADR-008-api-rest-versionada-na-url.md), [ADR-009](adrs/ADR-009-autenticacao-do-app-com-sanctum.md)) |
 | Disponibilidade | `app/Agenda/Disponibilidade.php` | Horários livres e conflito, a partir de faixas por dia da semana, bloqueios, feriados (`config/feriados.php`) e agendamentos não cancelados. Usado pelo painel e pela API |
 | Anexos | `app/Anexos/ArmazenamentoAnexos.php` | Grava no S3 e gera a URL temporária de 10 minutos |
-| Lembretes | `app/Console/Commands/EnfileirarLembretes.php`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Lembretes/` | Seleção, enfileiramento e envio pela cadeia de canais ([ADR-007](adrs/ADR-007-lembrete-por-sms-com-interface-de-canal.md), [ADR-016](adrs/ADR-016-whatsapp-como-canal-principal-de-lembrete.md)) |
+| Lembretes | `app/Console/Commands/EnfileirarLembretes.php`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Lembretes/` | Seleção, enfileiramento e envio pela cadeia de canais ([ADR-007](adrs/ADR-007-lembrete-por-sms-com-interface-de-canal.md), [ADR-015](adrs/ADR-015-whatsapp-como-canal-principal-de-lembrete.md)) |
 | Eventos de status | `app/Events/AgendamentoStatusAlterado.php`, `app/Listeners/` | Log da mudança de status e marcação da lista de espera quando há cancelamento |
 | Criptografia | `app/Criptografia/HashCpf.php`, casts `encrypted` em `app/Models/Paciente.php` e `app/Models/Agendamento.php` | CPF e notas clínicas cifrados, e busca por HMAC ([ADR-013](adrs/ADR-013-criptografia-de-cpf-e-notas-clinicas.md)) |
 | Comandos de operação | `app/Console/Commands/` | `lembretes:enfileirar`, `relatorios:faltas`, `pacientes:criptografar` |
@@ -201,7 +201,7 @@ Em desenvolvimento e nos testes, os canais usam o driver `log` (`app/Lembretes/C
 - **Limites conhecidos:**
   - uma única instância de PostgreSQL;
   - o enfileiramento percorre todas as clínicas em sequência a cada 10 minutos;
-  - a busca de pacientes por nome é um `ilike` no banco. O buscador dedicado foi avaliado e rejeitado para o volume de 2023 ([ADR-015](adrs/ADR-015-busca-de-pacientes-com-meilisearch.md)).
+  - a busca de pacientes por nome é um `ilike` no banco. Um teste com buscador dedicado (Scout e Meilisearch) foi revertido em 2023 e não chegou ao HEAD. Ele está entre os [candidatos descartados](adrs/README.md#candidatos-avaliados-que-não-viraram-adr) do índice de ADRs.
 
 ## 8. Segurança
 
@@ -238,6 +238,6 @@ Riscos observados no HEAD. Não são decisões: são pontos de atenção para qu
 7. **A lista de espera só marca e registra em log.** O `AvisarListaEspera` grava `avisado_em` e escreve no log, mas não envia mensagem ao paciente. O painel só lista as entradas (`/lista-espera`, sem rota de inclusão).
 8. **Feriados móveis só até 2020.** `config/feriados.php` lista feriados móveis de 2019 e 2020. Carnaval, Sexta-feira Santa e Corpus Christi de anos seguintes não bloqueiam a agenda.
 9. **Dependência de chaves fora do banco.** Perder ou trocar a `APP_KEY` ou a `CPF_HASH_KEY` torna CPF e notas ilegíveis ou impossíveis de buscar. O `.env.example` traz valores fixos de desenvolvimento, que não podem ir para produção.
-10. **Busca por nome sem tolerância a erro** (`ilike`). O problema relatado pelas clínicas grandes em 2023 continua ([ADR-015](adrs/ADR-015-busca-de-pacientes-com-meilisearch.md)).
+10. **Busca por nome sem tolerância a erro** (`ilike`). O problema relatado pelas clínicas grandes em 2023 continua. O teste com Meilisearch daquele ano foi revertido (veja os [candidatos descartados](adrs/README.md#candidatos-avaliados-que-não-viraram-adr)).
 11. **Banco único com uma instância.** O rastro mais recente sobre redundância é o postmortem de 2022 ("uma instância"). Manutenção do RDS significa indisponibilidade: em 2024-02-07, uma atualização foi agendada para "quinta 22h, uns 10 min de indisponibilidade" (`contexto/slack/arquitetura.md`). As fontes não confirmam que ela aconteceu.
 12. **Documentação de 2019 desatualizada.** O `docs/ARQUITETURA.md` descreve mecanismos que não existem mais e pode induzir pessoas e agentes de IA ao erro. Este HLD e as ADRs são a referência atual.

@@ -49,7 +49,7 @@ O Marcos anunciou "fila no ar" em 2020-02-17, às 09:40 (Slack #arquitetura).
 
 - A Juliana relatou "o enfileirar tá rodando em 3 segundos agora" (2020-02-17, 11:20), e o Marcos, "nenhuma reclamação de duplicado desde ontem" (2020-02-18).
 - No incidente de 12/04/2022, os jobs de lembrete ficaram no Redis e puderam ser reprocessados com `queue:retry` (`docs/postmortems/2022-04-12-deploy-travado.md`, "O que funcionou").
-- Os canais de SMS e WhatsApp entraram depois atrás do job, sem mudar esse desenho ([ADR-007](ADR-007-lembrete-por-sms-com-interface-de-canal.md), [ADR-016](ADR-016-whatsapp-como-canal-principal-de-lembrete.md)).
+- Os canais de SMS e WhatsApp entraram depois atrás do job, sem mudar esse desenho ([ADR-007](ADR-007-lembrete-por-sms-com-interface-de-canal.md), [ADR-015](ADR-015-whatsapp-como-canal-principal-de-lembrete.md)).
 
 ### Negativas
 

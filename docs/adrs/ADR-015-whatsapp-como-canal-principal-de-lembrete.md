@@ -1,4 +1,4 @@
-# ADR-016: WhatsApp Cloud API como canal principal dos lembretes, com fallback para SMS
+# ADR-015: WhatsApp Cloud API como canal principal dos lembretes, com fallback para SMS
 
 - **Status:** Accepted
 - **Data:** 2023-09-12
