@@ -32,7 +32,7 @@ Os plugins de ADR e C4 do professor não foram usados. Eles traduziriam o status
 3. **Histórico completo do git.** `git log --reverse` com autor e corpo, depois `git show --stat` nos commits candidatos e `git show <hash>:<arquivo>` para ler o que já foi removido: o `DefinirSchemaTenant`, o `scripts/deploy.sh`, o primeiro `EnviarLembretes`, o MinIO do compose de 2021. Os corpos dos commits estão vazios, exceto nos reverts, então todo porquê teve de vir dos rastros.
 4. **Spec.** Cada critério de aceite virou um requisito com ID (ADR-01..09, IDX-01..03, HLD-01..03, C4-01..03, RDM-01..05, RST-01..02).
 5. **Decisões que eram minhas.** Antes de escrever, a IA levantou as áreas cinzentas e eu decidi:
-   - o PoC do Meilisearch vira ADR `Rejected`, e não descartado (escolha errada, desfeita depois da avaliação: veja o erro 13);
+   - a POC do Meilisearch vira ADR `Rejected`, e não candidato descartado (escolha errada, desfeita depois da avaliação: veja o erro 13);
    - commits atômicos na `main`, com push;
    - baixar o PlantUML oficial;
    - não usar os plugins.
@@ -92,7 +92,7 @@ ADR, trecho problemático, o que a fonte realmente diz, e a gravidade.
 
 ## Erros da IA que peguei
 
-A IA escreve rápido e soa convincente. Cada erro abaixo foi pego confrontando o texto com a fonte.
+A IA escreve rápido e soa convincente. Os erros 1 a 12 foram pegos confrontando o texto com a fonte. O 13 é de julgamento, sobre o que pede ADR, e foi apontado pelo avaliador.
 
 ### Pegos por mim durante a redação
 
